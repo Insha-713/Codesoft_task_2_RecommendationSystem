@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Recommendation System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Movies · Books · Products</p>
+      <h1>Personalized Recommendation System</h1>
+      <p class="subtitle">
+        Get suggestions for fiction, non-fiction, exam prep, education books, movies, and products
+        using content-based and collaborative filtering.
+      </p>
+      <div class="catalog-stats">
+        {% for type_key, label in item_types.items() %}
+        <span class="stat-pill">{{ label }}: {{ catalog.get(type_key, 0) }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel preferences-panel">
+      <h2>Your Preferences</h2>
+      <p class="hint">Select categories and genres you like, then rate a few items you have tried.</p>
+
+      <form id="prefs-form">
+        <fieldset>
+          <legend>Categories</legend>
+          <div class="checkbox-grid">
+            {% for type_key, label in item_types.items() %}
+            <label class="chip">
+              <input type="checkbox" name="preferred_types" value="{{ type_key }}"
+                {% if type_key in session.preferred_types %}checked{% endif %}>
+              {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Interests (genres & topics)</legend>
+          <div class="checkbox-grid genres">
+            {% for genre in genres %}
+            <label class="chip">
+              <input type="checkbox" name="preferences" value="{{ genre }}"
+                {% if genre in session.preferences %}checked{% endif %}>
+              {{ genre }}
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Recommendation method</legend>
+          <div class="method-row">
+            <label><input type="radio" name="method" value="hybrid" checked> Hybrid (best)</label>
+            <label><input type="radio" name="method" value="content"> Content-based</label>
+            <label><input type="radio" name="method" value="collaborative"> Collaborative</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Rate items you know (1–5 stars)</legend>
+          <div class="filter-row">
+            <label>
+              Filter catalog
+              <select id="type-filter">
+                <option value="">All categories</option>
+                {% for type_key, label in item_types.items() %}
+                <option value="{{ type_key }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <div class="rating-list" id="rating-list">
+            {% for item in items %}
+            <article class="rating-card" data-type="{{ item.type }}">
+              <div class="card-top">
+                <span class="badge">{{ item_types[item.type] }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <p class="tags">{{ item.genres | join(', ') }}</p>
+              </div>
+              <div class="stars" data-item-id="{{ item.id }}">
+                {% set saved = session.ratings.get(item.id|string) %}
+                {% for star in range(1, 6) %}
+                <button type="button" class="star {% if saved and star <= saved|int %}active{% endif %}"
+                  data-value="{{ star }}" aria-label="{{ star }} stars">★</button>
+                {% endfor %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <button type="submit" class="primary-btn">Get Recommendations</button>
+      </form>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="results-header">
+        <h2>Recommended For You</h2>
+        <p id="results-meta" class="hint">Set preferences and click Get Recommendations.</p>
+      </div>
+      <div id="results" class="results-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("prefs-form");
+    const resultsEl = document.getElementById("results");
+    const resultsMeta = document.getElementById("results-meta");
+    const typeFilter = document.getElementById("type-filter");
+    const ratingCards = document.querySelectorAll(".rating-card");
+
+    const typeLabels = {{ item_types | tojson }};
+    const ratings = {};
+
+    document.querySelectorAll(".stars").forEach(group => {
+      const itemId = group.dataset.itemId;
+      group.querySelectorAll(".star").forEach(star => {
+        star.addEventListener("click", () => {
+          const value = Number(star.dataset.value);
+          ratings[itemId] = value;
+          group.querySelectorAll(".star").forEach(s => {
+            s.classList.toggle("active", Number(s.dataset.value) <= value);
+          });
+        });
+      });
+    });
+
+    {% for item_id, rating in session.ratings.items() %}
+    ratings["{{ item_id }}"] = {{ rating }};
+    {% endfor %}
+
+    typeFilter.addEventListener("change", () => {
+      const selected = typeFilter.value;
+      ratingCards.forEach(card => {
+        card.style.display = !selected || card.dataset.type === selected ? "grid" : "none";
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const preferences = formData.getAll("preferences");
+      const preferredTypes = formData.getAll("preferred_types");
+      const method = formData.get("method") || "hybrid";
+
+      resultsMeta.textContent = "Finding recommendations...";
+      resultsEl.innerHTML = "";
+
+      const response = await fetch("/api/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preferences, preferred_types: preferredTypes, ratings, method })
+      });
+
+      const data = await response.json();
+      resultsMeta.textContent = `${data.count} recommendations using ${method} filtering`;
+
+      if (!data.recommendations.length) {
+        resultsEl.innerHTML = `<p class="empty">No matches yet. Try selecting more genres or rating a few items.</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = data.recommendations.map(item => `
+        <article class="result-card">
+          <div class="result-top">
+            <span class="badge">${item.type_label}</span>
+            <span class="score">${Math.round(item.score * 100)}% match</span>
+          </div>
+          <h3>${item.title}</h3>
+          <p>${item.description}</p>
+          <p class="tags">${(item.genres || []).join(" · ")}</p>
+          <p class="reason">${item.reason || ""}</p>
+          <p class="method-tag">${item.method}</p>
+        </article>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

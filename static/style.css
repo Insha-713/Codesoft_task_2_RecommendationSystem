@@ -1,0 +1,276 @@
+:root {
+  --bg: #0f1419;
+  --panel: #171d25;
+  --panel-border: #2a3441;
+  --text: #e8eef5;
+  --muted: #9aa8b7;
+  --accent: #5b8def;
+  --accent-soft: rgba(91, 141, 239, 0.15);
+  --success: #3ecf8e;
+  --star: #f5c542;
+  --radius: 14px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: linear-gradient(180deg, #0b1016 0%, #121820 100%);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.hero {
+  padding: 3rem 1.5rem 2rem;
+  background:
+    radial-gradient(circle at top right, rgba(91, 141, 239, 0.25), transparent 40%),
+    radial-gradient(circle at top left, rgba(62, 207, 142, 0.12), transparent 35%);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.hero-content {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0.4rem 0 0.8rem;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+.subtitle {
+  max-width: 760px;
+  color: var(--muted);
+  margin: 0 0 1.2rem;
+}
+
+.catalog-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stat-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 980px) {
+  .layout {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+fieldset {
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  margin: 1rem 0;
+  padding: 0.9rem;
+}
+
+legend {
+  padding: 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.checkbox-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #11161d;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.chip input {
+  accent-color: var(--accent);
+}
+
+.method-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-row {
+  margin-bottom: 0.75rem;
+}
+
+.filter-row select {
+  margin-left: 0.5rem;
+  background: #11161d;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 0.35rem 0.5rem;
+}
+
+.rating-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 420px;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.rating-card,
+.result-card {
+  background: #11161d;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+
+.rating-card {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.card-top h3,
+.result-card h3 {
+  margin: 0.35rem 0;
+  font-size: 1rem;
+}
+
+.tags {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.stars {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.star {
+  background: none;
+  border: none;
+  color: #4a5562;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.star.active {
+  color: var(--star);
+}
+
+.primary-btn {
+  width: 100%;
+  margin-top: 0.5rem;
+  background: linear-gradient(135deg, #5b8def, #4a73c9);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.05);
+}
+
+.results-panel {
+  position: sticky;
+  top: 1rem;
+}
+
+.results-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.score {
+  color: var(--success);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reason {
+  color: #c7d4e4;
+  font-size: 0.88rem;
+  margin: 0.5rem 0 0.2rem;
+}
+
+.method-tag {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 2rem 1rem;
+}

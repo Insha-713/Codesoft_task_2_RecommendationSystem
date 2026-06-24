@@ -1,0 +1,13 @@
+{
+  "preferences": [
+    "sci-fi",
+    "self-help"
+  ],
+  "preferred_types": [
+    "non_fiction_book"
+  ],
+  "ratings": {
+    "16": 5.0,
+    "17": 4.0
+  }
+}
