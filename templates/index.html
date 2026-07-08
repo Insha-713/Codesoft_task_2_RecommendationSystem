@@ -118,7 +118,7 @@
     const typeFilter = document.getElementById("type-filter");
     const ratingCards = document.querySelectorAll(".rating-card");
 
-    const typeLabels = {{ item_types | tojson }};
+    const typeLabels = {};
     const ratings = {};
 
     document.querySelectorAll(".stars").forEach(group => {
@@ -134,11 +134,8 @@
       });
     });
 
-    {% for item_id, rating in session.ratings.items() %}
-    ratings["{{ item_id }}"] = {{ rating }};
-    {% endfor %}
-
     typeFilter.addEventListener("change", () => {
+
       const selected = typeFilter.value;
       ratingCards.forEach(card => {
         card.style.display = !selected || card.dataset.type === selected ? "grid" : "none";
